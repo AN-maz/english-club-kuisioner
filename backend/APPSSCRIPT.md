@@ -83,13 +83,14 @@ function doPost(e) {
       sheet.appendRow([
         'Timestamp', 'Name', 'NIM', 'Jurusan', 'Angkatan',
         'Contact Type', 'Contact Value',
-        'Q1 Frekuensi', 'Q2 Alasan', 'Q2 Alasan Other',
-        'Q3 Jadwal', 'Q4 Prefer Waktu', 'Q4 Waktu Other',
-        'Q5 Minder', 'Q6 Kenyamanan', 'Q6 Lainnya Other',
-        'Q7 Suasana', 'Q8 Menarik', 'Q9 Kegiatan', 'Q9 Lainnya Other',
-        'Q10 Cocok', 'Q11 Perbaikan', 'Q11 Lainnya Other',
-        'Q12 Ingin Aktif', 'Q13 Usulan', 'Q14 Kritik',
-        'Q15 Membantu', 'Q16 Metode', 'Q17 Diterima'
+        'Q1 Frekuensi Hadir',
+        'Q2 Ada Kendala',
+        'Q3 Kendala Detail', 'Q3 Kendala Other',
+        'Q4 Kendala Lain',
+        'Q5 Jadwal Sesuai',
+        'Q6 Saran Mudah Diikuti',
+        'Q7 Saran Masukan',
+        'Q8 Bersedia Aktif'
       ]);
     }
 
@@ -113,27 +114,14 @@ function doPost(e) {
       data.contactType,
       sanitize(data.contactValue),
       sanitize(data.answers.q1 || ''),
-      formatMulti(data.answers.q2 || ''),
-      sanitize(data.answers.q2_other || ''),
-      sanitize(data.answers.q3 || ''),
+      sanitize(data.answers.q2 || ''),
+      formatMulti(data.answers.q3 || ''),
+      sanitize(data.answers.q3_other || ''),
       sanitize(data.answers.q4 || ''),
-      sanitize(data.answers.q4_other || ''),
       sanitize(data.answers.q5 || ''),
-      formatMulti(data.answers.q6 || ''),
-      sanitize(data.answers.q6_other || ''),
+      sanitize(data.answers.q6 || ''),
       sanitize(data.answers.q7 || ''),
-      sanitize(data.answers.q8 || ''),
-      formatMulti(data.answers.q9 || ''),
-      sanitize(data.answers.q9_other || ''),
-      sanitize(data.answers.q10 || ''),
-      formatMulti(data.answers.q11 || ''),
-      sanitize(data.answers.q11_other || ''),
-      sanitize(data.answers.q12 || ''),
-      sanitize(data.answers.q13 || ''),
-      sanitize(data.answers.q14 || ''),
-      sanitize(data.answers.q15 || ''),
-      formatMulti(data.answers.q16 || ''),
-      sanitize(data.answers.q17 || '')
+      sanitize(data.answers.q8 || '')
     ]);
 
     return json({ success: true, message: 'Data berhasil disimpan' });
