@@ -7,33 +7,86 @@ interface Props {
 
 export default function LandingPage({ onStart }: Props) {
   return (
-    <div className="relative">
-      {/* EC Logo - top left corner */}
-      <div className="absolute top-0 left-0">
-        <img
-          src="/ec-logo.png"
-          alt="English Club"
-          className="w-14 h-14 rounded-full shadow-md"
-        />
+    <div className="min-h-[calc(100vh-4rem)] grid grid-cols-1 md:grid-cols-2">
+      {/* Left: Navy with Mascot */}
+      <div className="relative flex items-center justify-center bg-ec-navy p-8 md:p-12 overflow-hidden">
+        {/* Subtle pattern overlay */}
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-10 left-10 w-2 h-2 bg-white rounded-full" />
+          <div className="absolute top-40 right-16 w-1.5 h-1.5 bg-white rounded-full" />
+          <div className="absolute bottom-20 left-1/3 w-1 h-1 bg-white rounded-full" />
+          <div className="absolute top-1/2 right-8 w-2 h-2 bg-white rounded-full" />
+          <div className="absolute bottom-1/3 left-8 w-1.5 h-1.5 bg-white rounded-full" />
+        </div>
+
+        {/* EC Logo */}
+        <div className="absolute top-6 left-6">
+          <img
+            src="/ec-logo.png"
+            alt="English Club"
+            className="w-14 h-14 rounded-full shadow-lg"
+          />
+        </div>
+
+        {/* Mascot */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.8 }}
+          className="relative"
+        >
+          <motion.div
+            animate={{ y: [0, -14, 0], rotate: [0, 2, -2, 0] }}
+            transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <img
+              src="/maskot/cewe.png"
+              alt="English Club Mascot"
+              className="w-52 h-52 md:w-64 md:h-64 object-contain drop-shadow-2xl"
+            />
+          </motion.div>
+
+          {/* Sparkles around mascot */}
+          <motion.div
+            animate={{ y: [0, -8, 0], opacity: [0.5, 1, 0.5], scale: [0.9, 1.2, 0.9] }}
+            transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -top-4 -left-6"
+          >
+            <Sparkles className="w-6 h-6 text-white/60" />
+          </motion.div>
+          <motion.div
+            animate={{ y: [0, -6, 0], opacity: [0.4, 0.8, 0.4], scale: [1, 0.7, 1] }}
+            transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -bottom-2 -right-8"
+          >
+            <Sparkles className="w-5 h-5 text-white/50" />
+          </motion.div>
+          <motion.div
+            animate={{ rotate: [0, 12, -12, 0], y: [0, -5, 0] }}
+            transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute top-1/2 -right-12"
+          >
+            <Sparkles className="w-4 h-4 text-white/40" />
+          </motion.div>
+        </motion.div>
       </div>
 
-      {/* Two-column layout on desktop, stacked on mobile */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center pt-16 md:pt-0">
-        {/* Left: Text Content */}
+      {/* Right: White with Text */}
+      <div className="bg-white flex items-center justify-center p-8 md:p-12">
         <motion.div
-          initial={{ opacity: 0, x: -30 }}
+          initial={{ opacity: 0, x: 30 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-left space-y-4"
+          transition={{ duration: 0.6, delay: 0.3 }}
+          className="max-w-lg space-y-4 text-left"
         >
-          <h1 className="text-3xl font-bold text-ec-navy mb-1">
+          <h1 className="text-3xl md:text-4xl font-bold text-ec-navy leading-tight mb-2">
             Let's Make English Club Better!
           </h1>
-          <p className="text-lg font-semibold text-ec-red mb-4">
+          <p className="text-lg font-semibold text-ec-red mb-5">
             Your Voice Matters!
           </p>
 
-          <p className="text-gray-700 leading-relaxed font-medium text-gray-900">
+          <p className="text-gray-900 font-medium">
             Halo, teman-teman English Club!
           </p>
 
@@ -80,57 +133,14 @@ export default function LandingPage({ onStart }: Props) {
             onClick={onStart}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            className="inline-flex items-center gap-2 px-8 py-4 bg-ec-navy text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition-all mt-4"
+            transition={{ delay: 0.7 }}
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.96 }}
+            className="inline-flex items-center gap-2 px-8 py-4 bg-ec-red text-white font-semibold rounded-xl shadow-lg shadow-ec-red/20 hover:bg-ec-red-light transition-all mt-3"
           >
             Mulai Isi
             <ArrowRight className="w-5 h-5" />
           </motion.button>
-        </motion.div>
-
-        {/* Right: Mascot */}
-        <motion.div
-          initial={{ opacity: 0, x: 30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="relative flex items-center justify-center"
-        >
-          {/* Mascot with idle animation */}
-          <motion.div
-            animate={{ y: [0, -12, 0], rotate: [0, 2, -2, 0] }}
-            transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
-          >
-            <img
-              src="/maskot/cewe.png"
-              alt="English Club Mascot"
-              className="w-full max-w-[320px] h-auto object-contain drop-shadow-2xl"
-            />
-          </motion.div>
-
-          {/* Floating decorative sparkles */}
-          <motion.div
-            animate={{ y: [0, -8, 0], opacity: [0.4, 0.9, 0.4], scale: [0.9, 1.1, 0.9] }}
-            transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute top-8 left-8 text-ec-navy-light"
-          >
-            <Sparkles className="w-6 h-6" />
-          </motion.div>
-          <motion.div
-            animate={{ y: [0, -6, 0], opacity: [0.3, 0.7, 0.3], scale: [1, 0.8, 1] }}
-            transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute bottom-12 right-8 text-ec-red-light"
-          >
-            <Sparkles className="w-5 h-5" />
-          </motion.div>
-          <motion.div
-            animate={{ rotate: [0, 10, -10, 0], y: [0, -4, 0] }}
-            transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute top-20 right-4 text-ec-navy opacity-30"
-          >
-            <Sparkles className="w-4 h-4" />
-          </motion.div>
         </motion.div>
       </div>
     </div>

@@ -37,49 +37,57 @@ function App() {
 
   return (
     <div className="min-h-screen py-8 px-4">
-      <div className="max-w-4xl mx-auto">
-        {step !== 'landing' && step !== 'done' && (
+      {/* Landing & Done: full width */}
+      {step === 'landing' && (
+        <AnimatePresence>
+          <motion.div
+            key="landing"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.4 }}
+            className="max-w-5xl mx-auto"
+          >
+            <LandingPage onStart={() => setStep('biodata')} />
+          </motion.div>
+        </AnimatePresence>
+      )}
+
+      {/* Biodata & Questionnaire: constrained width */}
+      {(step === 'biodata' || step === 'questionnaire') && (
+        <div className="max-w-2xl mx-auto">
           <StepIndicator current={step === 'biodata' ? 1 : 2} total={2} />
-        )}
+          <AnimatePresence mode="wait">
+            {step === 'biodata' && (
+              <motion.div
+                key="biodata"
+                initial={{ opacity: 0, x: 30 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -30 }}
+                transition={{ duration: 0.4 }}
+              >
+                <BiodataForm onSubmit={handleBiodataSubmit} />
+              </motion.div>
+            )}
+            {step === 'questionnaire' && (
+              <motion.div
+                key="questionnaire"
+                initial={{ opacity: 0, x: 30 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -30 }}
+                transition={{ duration: 0.4 }}
+              >
+                <QuestionnaireForm onSubmit={handleQuestionnaireSubmit} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
 
-        <AnimatePresence mode="wait">
-          {step === 'landing' && (
-            <motion.div
-              key="landing"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.4 }}
-            >
-              <LandingPage onStart={() => setStep('biodata')} />
-            </motion.div>
-          )}
-
-          {step === 'biodata' && (
-            <motion.div
-              key="biodata"
-              initial={{ opacity: 0, x: 30 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -30 }}
-              transition={{ duration: 0.4 }}
-            >
-              <BiodataForm onSubmit={handleBiodataSubmit} />
-            </motion.div>
-          )}
-
-          {step === 'questionnaire' && (
-            <motion.div
-              key="questionnaire"
-              initial={{ opacity: 0, x: 30 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -30 }}
-              transition={{ duration: 0.4 }}
-            >
-              <QuestionnaireForm onSubmit={handleQuestionnaireSubmit} />
-            </motion.div>
-          )}
-
-          {step === 'done' && (
+      {/* Done: full width centered */}
+      {step === 'done' && (
+        <div className="max-w-md mx-auto">
+          <AnimatePresence>
             <motion.div
               key="done"
               initial={{ opacity: 0, scale: 0.9 }}
@@ -103,9 +111,9 @@ function App() {
                 </p>
               </div>
             </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+          </AnimatePresence>
+        </div>
+      )}
     </div>
   )
 }
