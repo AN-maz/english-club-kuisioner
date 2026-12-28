@@ -336,10 +336,10 @@ export default function QuestionnaireForm({ onSubmit }: Props) {
         <AnimatePresence mode="wait">
           <motion.div
             key={current}
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            transition={{ duration: 0.25 }}
+            initial={{ opacity: 0, x: 50, scale: 0.92, rotate: -1.5 }}
+            animate={{ opacity: 1, x: 0, scale: 1, rotate: 0 }}
+            exit={{ opacity: 0, x: -40, scale: 0.95, rotate: 1 }}
+            transition={{ type: 'spring', stiffness: 350, damping: 22, mass: 0.7 }}
             className="p-6 sm:p-8"
           >
             {/* Hint */}

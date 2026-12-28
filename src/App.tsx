@@ -20,6 +20,35 @@ export interface QuestionnaireResponse {
   [key: string]: string
 }
 
+// Comic-style transition variants
+const comicEnter = {
+  opacity: 0,
+  scale: 0.85,
+  x: 60,
+  rotate: -2,
+}
+
+const comicAnimate = {
+  opacity: 1,
+  scale: 1,
+  x: 0,
+  rotate: 0,
+}
+
+const comicExit = {
+  opacity: 0,
+  scale: 0.9,
+  x: -50,
+  rotate: 2,
+}
+
+const comicTransition = {
+  type: 'spring' as const,
+  stiffness: 300,
+  damping: 20,
+  mass: 0.8,
+}
+
 function App() {
   const [step, setStep] = useState<Step>('landing')
   const [biodata, setBiodata] = useState<Biodata | null>(null)
@@ -37,15 +66,15 @@ function App() {
 
   return (
     <div className="min-h-screen py-8 px-4">
-      {/* Landing & Done: full width */}
+      {/* Landing */}
       {step === 'landing' && (
-        <AnimatePresence>
+        <AnimatePresence mode="wait">
           <motion.div
             key="landing"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.4 }}
+            initial={comicEnter}
+            animate={comicAnimate}
+            exit={comicExit}
+            transition={comicTransition}
             className="max-w-5xl mx-auto"
           >
             <LandingPage onStart={() => setStep('biodata')} />
@@ -53,66 +82,69 @@ function App() {
         </AnimatePresence>
       )}
 
-      {/* Biodata & Questionnaire: constrained width */}
-      {(step === 'biodata' || step === 'questionnaire') && (
-        <div className="max-w-2xl mx-auto">
-          <StepIndicator current={step === 'biodata' ? 1 : 2} total={2} />
-          <AnimatePresence mode="wait">
-            {step === 'biodata' && (
-              <motion.div
-                key="biodata"
-                initial={{ opacity: 0, x: 30 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -30 }}
-                transition={{ duration: 0.4 }}
-              >
-                <BiodataForm onSubmit={handleBiodataSubmit} />
-              </motion.div>
-            )}
-            {step === 'questionnaire' && (
-              <motion.div
-                key="questionnaire"
-                initial={{ opacity: 0, x: 30 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -30 }}
-                transition={{ duration: 0.4 }}
-              >
-                <QuestionnaireForm onSubmit={handleQuestionnaireSubmit} />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+      {/* Biodata */}
+      {step === 'biodata' && (
+        <AnimatePresence mode="wait">
+          <motion.div
+            key="biodata"
+            initial={comicEnter}
+            animate={comicAnimate}
+            exit={comicExit}
+            transition={comicTransition}
+            className="max-w-2xl md:max-w-3xl mx-auto"
+          >
+            <StepIndicator current={1} total={2} />
+            <BiodataForm onSubmit={handleBiodataSubmit} />
+          </motion.div>
+        </AnimatePresence>
       )}
 
-      {/* Done: full width centered */}
+      {/* Questionnaire */}
+      {step === 'questionnaire' && (
+        <AnimatePresence mode="wait">
+          <motion.div
+            key="questionnaire"
+            initial={comicEnter}
+            animate={comicAnimate}
+            exit={comicExit}
+            transition={comicTransition}
+            className="max-w-2xl md:max-w-3xl mx-auto"
+          >
+            <StepIndicator current={2} total={2} />
+            <QuestionnaireForm onSubmit={handleQuestionnaireSubmit} />
+          </motion.div>
+        </AnimatePresence>
+      )}
+
+      {/* Done */}
       {step === 'done' && (
-        <div className="max-w-md mx-auto">
-          <AnimatePresence>
-            <motion.div
-              key="done"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5 }}
-            >
-              <div className="bg-white rounded-2xl shadow-xl p-10 text-center">
-                <motion.img
-                  animate={{ y: [0, -6, 0] }}
-                  transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-                  src="/maskot/cewe2.png"
-                  alt="Mascot"
-                  className="w-28 h-28 object-contain mx-auto mb-4"
-                />
-                <h2 className="text-2xl font-bold text-ec-navy mb-2">
-                  Terima Kasih, {biodata?.name}!
-                </h2>
-                <p className="text-gray-600">
-                  Feedback kamu sudah tercatat. Ditunggu kehadirannya di
-                  pertemuan selanjutnya!
-                </p>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key="done"
+            initial={{ opacity: 0, scale: 0.7 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={comicExit}
+            transition={{ ...comicTransition, stiffness: 250, damping: 18 }}
+            className="max-w-md mx-auto"
+          >
+            <div className="bg-white rounded-2xl shadow-xl p-10 text-center">
+              <motion.img
+                animate={{ y: [0, -6, 0] }}
+                transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
+                src="/maskot/cewe2.png"
+                alt="Mascot"
+                className="w-28 h-28 object-contain mx-auto mb-4"
+              />
+              <h2 className="text-2xl font-bold text-ec-navy mb-2">
+                Terima Kasih, {biodata?.name}!
+              </h2>
+              <p className="text-gray-600">
+                Feedback kamu sudah tercatat. Ditunggu kehadirannya di
+                pertemuan selanjutnya!
+              </p>
+            </div>
+          </motion.div>
+        </AnimatePresence>
       )}
     </div>
   )
