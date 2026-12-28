@@ -1,179 +1,105 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { CheckCircle } from 'lucide-react'
-import IdleMascot from './components/IdleMascot'
-import Header from './components/Header'
-import FormField from './components/FormField'
-import SubmitButton from './components/SubmitButton'
+import LandingPage from './components/LandingPage'
+import BiodataForm from './components/BiodataForm'
+import QuestionnaireForm from './components/QuestionnaireForm'
+import StepIndicator from './components/StepIndicator'
 
-export interface FormData {
+type Step = 'landing' | 'biodata' | 'questionnaire' | 'done'
+
+export interface Biodata {
   name: string
-  program: string
-  phone: string
-  motivation: string
-  englishLevel: string
-  activities: string[]
-  availability: string
+  nim: string
+  jurusan: string
+  angkatan: string
+  contactType: 'whatsapp' | 'email'
+  contactValue: string
+}
+
+export interface QuestionnaireResponse {
+  [key: string]: string
 }
 
 function App() {
-  const [submitted, setSubmitted] = useState(false)
-  const [loading, setLoading] = useState(false)
+  const [step, setStep] = useState<Step>('landing')
+  const [biodata, setBiodata] = useState<Biodata | null>(null)
 
-  const handleSubmit = (data: FormData) => {
-    setLoading(true)
-    // Simulate API call - replace with real endpoint
-    console.log('Form submitted:', data)
-    setTimeout(() => {
-      setLoading(false)
-      setSubmitted(true)
-    }, 1500)
+  const handleBiodataSubmit = (data: Biodata) => {
+    setBiodata(data)
+    setStep('questionnaire')
   }
 
-  if (submitted) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
-          className="bg-white rounded-2xl shadow-xl p-10 max-w-md w-full text-center"
-        >
-          <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">
-            Terima Kasih!
-          </h2>
-          <p className="text-gray-600">
-            Respon kamu sudah tercatat. Sampai jumpa di English Club!
-          </p>
-        </motion.div>
-      </div>
-    )
+  const handleQuestionnaireSubmit = (data: QuestionnaireResponse) => {
+    console.log('Biodata:', biodata)
+    console.log('Questionnaire:', data)
+    setStep('done')
   }
 
   return (
     <div className="min-h-screen py-8 px-4">
-      <div className="max-w-2xl mx-auto">
-        <IdleMascot />
-        <Header />
-        <motion.form
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          onSubmit={(e) => {
-            e.preventDefault()
-            const formData = new FormData(e.currentTarget)
-            const data: FormData = {
-              name: formData.get('name') as string,
-              program: formData.get('program') as string,
-              phone: formData.get('phone') as string,
-              motivation: formData.get('motivation') as string,
-              englishLevel: formData.get('englishLevel') as string,
-              activities: (formData.getAll('activities') as string[]),
-              availability: formData.get('availability') as string,
-            }
-            handleSubmit(data)
-          }}
-          className="space-y-6"
-        >
-          <div className="bg-white rounded-xl shadow-md p-6 space-y-5">
-            <h3 className="font-semibold text-gray-800 text-lg">
-              Data Diri
-            </h3>
-            <FormField
-              name="name"
-              label="Nama Lengkap"
-              type="text"
-              placeholder="Tulis nama lengkapmu"
-              required
-            />
-            <FormField
-              name="program"
-              label="Program Studi / Kelas"
-              type="text"
-              placeholder="Contoh: Informatika, S1"
-              required
-            />
-            <FormField
-              name="phone"
-              label="Nomor WhatsApp"
-              type="tel"
-              placeholder="08xxxxxxxxxx"
-              required
-            />
-          </div>
+      <div className="max-w-xl mx-auto">
+        {step !== 'landing' && step !== 'done' && (
+          <StepIndicator current={step === 'biodata' ? 1 : 2} total={2} />
+        )}
 
-          <div className="bg-white rounded-xl shadow-md p-6 space-y-5">
-            <h3 className="font-semibold text-gray-800 text-lg">
-              Pengalaman &amp; Minat
-            </h3>
-            <FormField
-              name="motivation"
-              label="Motivasi Bergabung"
-              type="textarea"
-              placeholder="Ceritakan kenapa kamu tertarik bergabung..."
-              required
-            />
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Level Bahasa Inggris
-              </label>
-              <select
-                name="englishLevel"
-                required
-                className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-              >
-                <option value="">Pilih level</option>
-                <option value="beginner">Beginner</option>
-                <option value="intermediate">Intermediate</option>
-                <option value="advanced">Advanced</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
-                Minat / Activity
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                {[
-                  'Debate',
-                  'Public Speaking',
-                  'Creative Writing',
-                  'Language Exchange',
-                ].map((activity) => (
-                  <label
-                    key={activity}
-                    className="flex items-center gap-2 p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition"
-                  >
-                    <input
-                      type="checkbox"
-                      name="activities"
-                      value={activity}
-                      className="w-4 h-4 accent-blue-600"
-                    />
-                    <span className="text-sm text-gray-700">{activity}</span>
-                  </label>
-                ))}
+        <AnimatePresence mode="wait">
+          {step === 'landing' && (
+            <motion.div
+              key="landing"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.4 }}
+            >
+              <LandingPage onStart={() => setStep('biodata')} />
+            </motion.div>
+          )}
+
+          {step === 'biodata' && (
+            <motion.div
+              key="biodata"
+              initial={{ opacity: 0, x: 30 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -30 }}
+              transition={{ duration: 0.4 }}
+            >
+              <BiodataForm onSubmit={handleBiodataSubmit} />
+            </motion.div>
+          )}
+
+          {step === 'questionnaire' && (
+            <motion.div
+              key="questionnaire"
+              initial={{ opacity: 0, x: 30 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -30 }}
+              transition={{ duration: 0.4 }}
+            >
+              <QuestionnaireForm onSubmit={handleQuestionnaireSubmit} />
+            </motion.div>
+          )}
+
+          {step === 'done' && (
+            <motion.div
+              key="done"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5 }}
+            >
+              <div className="bg-white rounded-2xl shadow-xl p-10 text-center">
+                <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
+                <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                  Terima Kasih, {biodata?.name}!
+                </h2>
+                <p className="text-gray-600">
+                  Feedback kamu sudah tercatat. Ditunggu kehadirannya di
+                  pertemuan selanjutnya!
+                </p>
               </div>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Ketersediaan
-              </label>
-              <select
-                name="availability"
-                required
-                className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-              >
-                <option value="">Pilih ketersediaan</option>
-                <option value="weekday">Weekdays</option>
-                <option value="weekend">Weekends</option>
-                <option value="both">Both</option>
-              </select>
-            </div>
-          </div>
-
-          <SubmitButton loading={loading} />
-        </motion.form>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   )
