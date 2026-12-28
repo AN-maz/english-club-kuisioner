@@ -16,6 +16,7 @@ const questions: {
   options?: string[]
   required: boolean
   hint?: string
+  otherLabel?: string // option text that triggers a "write your own" input
 }[] = [
   // A. Kehadiran dan Kesibukan
   {
@@ -49,6 +50,7 @@ const questions: {
       'Alasan lainnya',
     ],
     required: true,
+    otherLabel: 'Alasan lainnya',
   },
   {
     id: 'q3',
@@ -78,6 +80,7 @@ const questions: {
       'Sabtu sebenarnya sudah cocok',
     ],
     required: true,
+    otherLabel: 'Hari atau waktu lainnya',
   },
   // B. Kenyamanan dan Kepercayaan Diri
   {
@@ -110,6 +113,7 @@ const questions: {
       'Lainnya',
     ],
     required: true,
+    otherLabel: 'Lainnya',
   },
   {
     id: 'q7',
@@ -158,6 +162,7 @@ const questions: {
       'Lainnya',
     ],
     required: true,
+    otherLabel: 'Lainnya',
   },
   {
     id: 'q10',
@@ -191,6 +196,7 @@ const questions: {
       'Lainnya',
     ],
     required: true,
+    otherLabel: 'Lainnya',
   },
   {
     id: 'q12',
@@ -220,7 +226,7 @@ const questions: {
     type: 'textarea',
     required: false,
   },
-  // E. Pendalaman (extra questions)
+  // E. Pengembangan Diri
   {
     id: 'q15',
     section: 'E. Pengembangan Diri',
@@ -237,14 +243,15 @@ const questions: {
   {
     id: 'q16',
     section: 'E. Pengembangan Diri',
-    text: 'Metode belajar apa yang paling efektif untuk kamu?',
-    type: 'radio',
+    text: 'Metode belajar apa yang efektif untuk kamu?',
+    type: 'checkbox',
+    hint: 'Boleh pilih lebih dari satu',
     options: [
       'Ngobrol langsung (conversation)',
       'Nonton konten (film, podcast, YouTube)',
       'Belajar dari buku atau materi terstruktur',
       'Ikut komunitas atau kelompok belajar',
-      'Kombinasi dari beberapa metode',
+      'Menulis (jurnal, social media, dll)',
     ],
     required: true,
   },
@@ -292,6 +299,18 @@ export default function QuestionnaireForm({ onSubmit }: Props) {
         return { ...prev, [q.id]: [...arr, value].join('|') }
       }
     })
+  }
+
+  // Check if the "other" option is selected
+  const isOtherSelected = () => {
+    if (!q.otherLabel) return false
+    if (q.type === 'radio') {
+      return answers[q.id] === q.otherLabel
+    }
+    if (q.type === 'checkbox') {
+      return (answers[q.id] || '').split('|').includes(q.otherLabel)
+    }
+    return false
   }
 
   const handleFinish = () => {
@@ -413,6 +432,32 @@ export default function QuestionnaireForm({ onSubmit }: Props) {
                 })}
               </div>
             )}
+
+            {/* Conditional "other" input */}
+            <AnimatePresence>
+              {isOtherSelected() && q.otherLabel && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.25 }}
+                  className="mt-3 overflow-hidden"
+                >
+                  <input
+                    type="text"
+                    value={answers[`${q.id}_other`] || ''}
+                    onChange={(e) =>
+                      setAnswers((prev) => ({
+                        ...prev,
+                        [`${q.id}_other`]: e.target.value,
+                      }))
+                    }
+                    className={`${inputClass} border-ec-navy-light/50`}
+                    placeholder="Tulis di sini..."
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Input - textarea */}
             {q.type === 'textarea' && (

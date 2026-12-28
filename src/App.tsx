@@ -133,14 +133,23 @@ function App() {
                 transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
                 src="/maskot/cewe2.png"
                 alt="Mascot"
-                className="w-28 h-28 object-contain mx-auto mb-4"
+                className="w-32 h-32 object-contain mx-auto mb-5"
               />
-              <h2 className="text-2xl font-bold text-ec-navy mb-2">
-                Terima Kasih, {biodata?.name}!
+              <h2 className="text-2xl font-bold text-ec-navy mb-3">
+                Terima Kasih Banyak, {biodata?.name}!
               </h2>
-              <p className="text-gray-600">
-                Feedback kamu sudah tercatat. Ditunggu kehadirannya di
-                pertemuan selanjutnya!
+              <p className="text-gray-600 leading-relaxed mb-2">
+                Feedback kamu sudah kami terima dengan senang hati.
+              </p>
+              <p className="text-gray-600 leading-relaxed mb-4">
+                Setiap kata yang kamu tulis membantu kami jadi
+                lebih baik. Kamu bagian dari perubahan ini.
+              </p>
+              <p className="text-ec-navy font-medium">
+                Sampai jumpa di pertemuan berikutnya ya!
+              </p>
+              <p className="text-ec-red italic font-medium mt-3">
+                With gratitude, English Club
               </p>
             </div>
           </motion.div>
