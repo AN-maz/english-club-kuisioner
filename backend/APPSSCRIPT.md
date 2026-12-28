@@ -83,14 +83,26 @@ function doPost(e) {
       sheet.appendRow([
         'Timestamp', 'Name', 'NIM', 'Jurusan', 'Angkatan',
         'Contact Type', 'Contact Value',
-        'Q1 Frekuensi Hadir',
+        'Q1 Frekuensi',
         'Q2 Ada Kendala',
-        'Q3 Kendala Detail', 'Q3 Kendala Other',
+        'Q3 Alasan', 'Q3 Other',
         'Q4 Kendala Lain',
-        'Q5 Jadwal Sesuai',
-        'Q6 Saran Mudah Diikuti',
-        'Q7 Saran Masukan',
-        'Q8 Bersedia Aktif'
+        'Q5 Jadwal Cocok',
+        'Q6 Prefer Waktu', 'Q6 Other',
+        'Q7 Saran Mudah Diikuti',
+        'Q8 Minder',
+        'Q9 Kenyamanan', 'Q9 Other',
+        'Q10 Suasana',
+        'Q11 Menarik',
+        'Q12 Kegiatan', 'Q12 Other',
+        'Q13 Cocok Level',
+        'Q14 Perbaikan', 'Q14 Other',
+        'Q15 Ingin Aktif',
+        'Q16 Usulan',
+        'Q17 Kritik',
+        'Q18 Membantu',
+        'Q19 Metode', 'Q19 Other',
+        'Q20 Diterima'
       ]);
     }
 
@@ -120,8 +132,24 @@ function doPost(e) {
       sanitize(data.answers.q4 || ''),
       sanitize(data.answers.q5 || ''),
       sanitize(data.answers.q6 || ''),
+      sanitize(data.answers.q6_other || ''),
       sanitize(data.answers.q7 || ''),
-      sanitize(data.answers.q8 || '')
+      sanitize(data.answers.q8 || ''),
+      formatMulti(data.answers.q9 || ''),
+      sanitize(data.answers.q9_other || ''),
+      sanitize(data.answers.q10 || ''),
+      sanitize(data.answers.q11 || ''),
+      formatMulti(data.answers.q12 || ''),
+      sanitize(data.answers.q12_other || ''),
+      sanitize(data.answers.q13 || ''),
+      formatMulti(data.answers.q14 || ''),
+      sanitize(data.answers.q14_other || ''),
+      sanitize(data.answers.q15 || ''),
+      sanitize(data.answers.q16 || ''),
+      sanitize(data.answers.q17 || ''),
+      sanitize(data.answers.q18 || ''),
+      formatMulti(data.answers.q19 || ''),
+      sanitize(data.answers.q20 || '')
     ]);
 
     return json({ success: true, message: 'Data berhasil disimpan' });
