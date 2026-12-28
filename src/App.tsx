@@ -4,6 +4,7 @@ import LandingPage from './components/LandingPage'
 import BiodataForm from './components/BiodataForm'
 import QuestionnaireForm from './components/QuestionnaireForm'
 import StepIndicator from './components/StepIndicator'
+import { submitSurvey } from './lib/api'
 
 type Step = 'landing' | 'biodata' | 'questionnaire' | 'done'
 
@@ -58,9 +59,17 @@ function App() {
     setStep('questionnaire')
   }
 
-  const handleQuestionnaireSubmit = (data: QuestionnaireResponse) => {
-    console.log('Biodata:', biodata)
-    console.log('Questionnaire:', data)
+  const handleQuestionnaireSubmit = async (data: QuestionnaireResponse) => {
+    if (!biodata) return
+    await submitSurvey({
+      name: biodata.name,
+      nim: biodata.nim,
+      jurusan: biodata.jurusan,
+      angkatan: biodata.angkatan,
+      contactType: biodata.contactType,
+      contactValue: biodata.contactValue,
+      answers: data,
+    })
     setStep('done')
   }
 

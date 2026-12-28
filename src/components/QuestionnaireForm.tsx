@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, Send } from 'lucide-react'
 import type { QuestionnaireResponse } from '../App'
 
 interface Props {
-  onSubmit: (data: QuestionnaireResponse) => void
+  onSubmit: (data: QuestionnaireResponse) => void | Promise<void>
 }
 
 // Question definitions
@@ -313,13 +313,13 @@ export default function QuestionnaireForm({ onSubmit }: Props) {
     return false
   }
 
-  const handleFinish = () => {
+  const handleFinish = async () => {
     setLoading(true)
-    console.log('Final submission:', answers)
-    setTimeout(() => {
+    try {
+      await onSubmit(answers)
+    } finally {
       setLoading(false)
-      onSubmit(answers)
-    }, 800)
+    }
   }
 
   return (
