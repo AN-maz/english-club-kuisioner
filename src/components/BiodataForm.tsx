@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowRight, Smartphone, Mail, User, BadgeCheck } from 'lucide-react'
+import { ArrowRight, Smartphone, Mail, User } from 'lucide-react'
 import type { Biodata } from '../App'
 
 interface Props {
@@ -34,32 +34,28 @@ export default function BiodataForm({ onSubmit }: Props) {
   }
 
   const inputClass =
-    'w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-ec-text-muted focus:ring-2 focus:ring-ec-red-light focus:border-ec-red-light outline-none transition'
+    'w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-ec-navy-light focus:border-ec-navy-light outline-none transition text-gray-800 placeholder-gray-400'
 
-  const labelClass = 'block text-sm font-medium text-ec-text mb-2'
+  const labelClass = 'block text-sm font-medium text-gray-700 mb-2'
 
   return (
     <div>
       <div className="text-center mb-6">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-ec-navy-soft/60 border border-ec-navy-light/30 text-xs font-medium text-ec-text mb-3">
-          <BadgeCheck className="w-3.5 h-3.5 text-ec-red-light" />
-          Quest 1: Identitas Player
+        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-ec-navy-soft text-ec-navy text-xs font-medium mb-3">
+          <User className="w-3.5 h-3.5" />
+          Langkah 1: Biodata
         </div>
-        <h2 className="text-2xl font-bold text-white mb-1">Biodata</h2>
-        <p className="text-ec-text-muted text-sm">
-          Kenalkan diri kamu dulu
+        <h2 className="text-2xl font-bold text-ec-navy mb-1">Biodata</h2>
+        <p className="text-gray-500 text-sm">
+          Kenalkan diri kamu dulu ya
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-6 space-y-5">
+        <div className="bg-white rounded-xl shadow-md p-6 space-y-5">
           <div>
             <label className={labelClass}>
-              <span className="inline-flex items-center gap-1.5">
-                <User className="w-4 h-4 text-ec-red-light" />
-                Nama Lengkap
-              </span>
-              <span className="text-ec-red ml-1">*</span>
+              Nama Lengkap <span className="text-ec-red">*</span>
             </label>
             <input
               name="name"
@@ -72,7 +68,7 @@ export default function BiodataForm({ onSubmit }: Props) {
 
           <div>
             <label className={labelClass}>
-              NIM <span className="text-ec-red ml-1">*</span>
+              NIM <span className="text-ec-red">*</span>
             </label>
             <input
               name="nim"
@@ -85,7 +81,7 @@ export default function BiodataForm({ onSubmit }: Props) {
 
           <div>
             <label className={labelClass}>
-              Jurusan <span className="text-ec-red ml-1">*</span>
+              Jurusan <span className="text-ec-red">*</span>
             </label>
             <select
               name="jurusan"
@@ -93,11 +89,11 @@ export default function BiodataForm({ onSubmit }: Props) {
               className={inputClass}
               defaultValue=""
             >
-              <option value="" disabled className="bg-ec-navy text-ec-text">
+              <option value="" disabled>
                 Pilih jurusan
               </option>
               {jurusanOptions.map((j) => (
-                <option key={j} value={j} className="bg-ec-navy text-white">
+                <option key={j} value={j}>
                   {j}
                 </option>
               ))}
@@ -106,7 +102,7 @@ export default function BiodataForm({ onSubmit }: Props) {
 
           <div>
             <label className={labelClass}>
-              Angkatan <span className="text-ec-red ml-1">*</span>
+              Angkatan <span className="text-ec-red">*</span>
             </label>
             <select
               name="angkatan"
@@ -114,11 +110,11 @@ export default function BiodataForm({ onSubmit }: Props) {
               className={inputClass}
               defaultValue=""
             >
-              <option value="" disabled className="bg-ec-navy text-ec-text">
+              <option value="" disabled>
                 Pilih angkatan
               </option>
               {angkatanOptions.map((a) => (
-                <option key={a} value={a} className="bg-ec-navy text-white">
+                <option key={a} value={a}>
                   {a}
                 </option>
               ))}
@@ -128,7 +124,7 @@ export default function BiodataForm({ onSubmit }: Props) {
           {/* Contact - conditional */}
           <div>
             <label className={labelClass}>
-              Kontak <span className="text-ec-red ml-1">*</span>
+              Kontak <span className="text-ec-red">*</span>
             </label>
             <div className="flex gap-3 mb-3">
               <button
@@ -136,8 +132,8 @@ export default function BiodataForm({ onSubmit }: Props) {
                 onClick={() => setContactType('whatsapp')}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border transition ${
                   contactType === 'whatsapp'
-                    ? 'border-ec-red bg-ec-red/20 text-white font-medium'
-                    : 'border-white/20 text-ec-text-muted hover:border-white/40'
+                    ? 'border-ec-navy bg-ec-navy-soft text-ec-navy font-medium'
+                    : 'border-gray-200 text-gray-500 hover:border-gray-300'
                 }`}
               >
                 <Smartphone className="w-4 h-4" />
@@ -148,8 +144,8 @@ export default function BiodataForm({ onSubmit }: Props) {
                 onClick={() => setContactType('email')}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border transition ${
                   contactType === 'email'
-                    ? 'border-ec-red bg-ec-red/20 text-white font-medium'
-                    : 'border-white/20 text-ec-text-muted hover:border-white/40'
+                    ? 'border-ec-navy bg-ec-navy-soft text-ec-navy font-medium'
+                    : 'border-gray-200 text-gray-500 hover:border-gray-300'
                 }`}
               >
                 <Mail className="w-4 h-4" />
@@ -179,9 +175,9 @@ export default function BiodataForm({ onSubmit }: Props) {
           type="submit"
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
-          className="w-full py-4 bg-ec-red text-white font-semibold rounded-xl shadow-lg shadow-ec-red/20 hover:bg-ec-red-light transition-all flex items-center justify-center gap-2"
+          className="w-full py-4 bg-ec-navy text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
         >
-          Lanjut ke Quest Selanjutnya
+          Lanjut ke Kuisioner
           <ArrowRight className="w-5 h-5" />
         </motion.button>
       </form>

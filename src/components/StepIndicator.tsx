@@ -17,10 +17,10 @@ export default function StepIndicator({ current, total }: Props) {
             animate={{ scale: 1 }}
             className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
               i + 1 === current
-                ? 'bg-ec-red text-white'
+                ? 'bg-ec-navy text-white'
                 : i + 1 < current
-                  ? 'bg-ec-navy-light/70 text-white'
-                  : 'bg-white/10 text-ec-text-muted'
+                  ? 'bg-ec-navy/70 text-white'
+                  : 'bg-gray-200 text-gray-500'
             }`}
           >
             {i + 1 < current ? (
@@ -33,13 +33,13 @@ export default function StepIndicator({ current, total }: Props) {
           </motion.div>
           <span
             className={`text-sm ${
-              i + 1 === current ? 'text-white font-semibold' : 'text-ec-text-muted'
+              i + 1 === current ? 'text-ec-navy font-semibold' : 'text-gray-400'
             }`}
           >
             {labels[i]}
           </span>
           {i < total - 1 && (
-            <div className={`w-8 h-0.5 ${i < current ? 'bg-ec-red' : 'bg-white/15'}`} />
+            <div className={`w-8 h-0.5 ${i < current ? 'bg-ec-navy' : 'bg-gray-200'}`} />
           )}
         </div>
       ))}

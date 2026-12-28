@@ -1,82 +1,271 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import {
-  ChevronLeft,
-  ChevronRight,
-  Star,
-  Zap,
-  Trophy,
-} from 'lucide-react'
+import { ChevronLeft, ChevronRight, Send } from 'lucide-react'
 import type { QuestionnaireResponse } from '../App'
 
 interface Props {
   onSubmit: (data: QuestionnaireResponse) => void
 }
 
-// Question definitions — edit here to add/change questions
+// Question definitions
 const questions: {
   id: string
+  section: string
   text: string
-  type: 'text' | 'select' | 'radio' | 'textarea'
+  type: 'text' | 'radio' | 'checkbox' | 'textarea'
   options?: string[]
   required: boolean
+  hint?: string
 }[] = [
+  // A. Kehadiran dan Kesibukan
   {
     id: 'q1',
-    text: 'Bagaimana penilaianmu terhadap materi pertemuan terakhir?',
+    section: 'A. Kehadiran dan Kesibukan',
+    text: 'Seberapa sering kamu ikut pertemuan rutin English Club?',
     type: 'radio',
     options: [
-      'Sangat Memuaskan',
-      'Memuaskan',
-      'Cukup',
-      'Kurang',
-      'Buruk',
+      'Hampir selalu ikut',
+      'Sering ikut',
+      'Kadang-kadang ikut',
+      'Jarang ikut',
+      'Sudah lama tidak ikut',
     ],
     required: true,
   },
   {
     id: 'q2',
-    text: 'Topic apa yang paling kamu nikmati selama ini?',
-    type: 'text',
-    required: false,
+    section: 'A. Kehadiran dan Kesibukan',
+    text: 'Kalau akhir-akhir ini kamu jarang ikut pertemuan, kira-kira apa alasannya?',
+    type: 'checkbox',
+    hint: 'Boleh pilih lebih dari satu',
+    options: [
+      'Jadwal hari Sabtu kurang cocok',
+      'Bentrok dengan kegiatan UKM atau organisasi lain',
+      'Ada urusan kuliah, tugas, atau praktikum',
+      'Ada pekerjaan atau kesibukan pribadi',
+      'Lupa atau kurang tahu kalau ada pertemuan',
+      'Mulai kehilangan semangat untuk ikut',
+      'Kegiatan yang diadakan kurang menarik',
+      'Alasan lainnya',
+    ],
+    required: true,
   },
   {
     id: 'q3',
-    text: 'Format kegiatan apa yang paling kamu sukai?',
+    section: 'A. Kehadiran dan Kesibukan',
+    text: 'Menurut kamu, jadwal pertemuan setiap hari Sabtu sudah cocok belum?',
     type: 'radio',
     options: [
-      'Presentation & Diskusi',
-      'Role Play / Conversation',
-      'Games & Interactive',
-      'Debate',
-      'Free Discussion',
+      'Sudah cocok banget',
+      'Cukup cocok',
+      'Kurang cocok',
+      'Tidak cocok sama sekali',
     ],
     required: true,
   },
   {
     id: 'q4',
-    text: 'Ada hal yang ingin kamu usulkan untuk pertemuan berikutnya?',
+    section: 'A. Kehadiran dan Kesibukan',
+    text: 'Kalau jadwal Sabtu kurang cocok, kamu lebih prefer pertemuan di hari atau waktu kapan?',
+    type: 'radio',
+    options: [
+      'Jumat sore',
+      'Sabtu pagi',
+      'Sabtu siang/sore',
+      'Minggu pagi',
+      'Minggu siang/sore',
+      'Hari atau waktu lainnya',
+      'Sabtu sebenarnya sudah cocok',
+    ],
+    required: true,
+  },
+  // B. Kenyamanan dan Kepercayaan Diri
+  {
+    id: 'q5',
+    section: 'B. Kenyamanan dan Kepercayaan Diri',
+    text: 'Pernah tidak kamu merasa minder atau kurang percaya diri untuk ikut English Club karena merasa bahasa Inggrismu masih kurang?',
+    type: 'radio',
+    options: [
+      'Sering banget',
+      'Kadang-kadang',
+      'Jarang',
+      'Tidak pernah',
+    ],
+    required: true,
+  },
+  {
+    id: 'q6',
+    section: 'B. Kenyamanan dan Kepercayaan Diri',
+    text: 'Apa yang biasanya bikin kamu kurang nyaman atau ragu untuk ikut kegiatan English Club?',
+    type: 'checkbox',
+    hint: 'Boleh pilih lebih dari satu',
+    options: [
+      'Takut salah kalau ngomong bahasa Inggris',
+      'Takut diketawain atau dinilai orang lain',
+      'Merasa kemampuan bahasa Inggrisku masih kurang',
+      'Susah memahami apa yang dibicarakan',
+      'Malu atau tidak terbiasa ngomong di depan banyak orang',
+      'Belum terlalu akrab dengan anggota lainnya',
+      'Sejauh ini tidak ada kendala',
+      'Lainnya',
+    ],
+    required: true,
+  },
+  {
+    id: 'q7',
+    section: 'B. Kenyamanan dan Kepercayaan Diri',
+    text: 'Menurut kamu, suasana pertemuan English Club selama ini gimana?',
+    type: 'radio',
+    options: [
+      'Seru, santai, dan nyaman',
+      'Cukup nyaman',
+      'Biasa aja',
+      'Agak kaku dan kurang interaktif',
+      'Kurang nyaman untuk ikut berpartisipasi',
+    ],
+    required: true,
+  },
+  // C. Kegiatan dan Materi
+  {
+    id: 'q8',
+    section: 'C. Kegiatan dan Materi',
+    text: 'Menurut kamu, kegiatan English Club selama ini sudah menarik belum?',
+    type: 'radio',
+    options: [
+      'Menarik banget',
+      'Cukup menarik',
+      'Biasa aja',
+      'Kurang menarik',
+      'Tidak menarik',
+    ],
+    required: true,
+  },
+  {
+    id: 'q9',
+    section: 'C. Kegiatan dan Materi',
+    text: 'Kegiatan apa yang paling ingin kamu lakukan di English Club?',
+    type: 'checkbox',
+    hint: 'Boleh pilih lebih dari satu',
+    options: [
+      'Speaking practice (latihan ngobrol bahasa Inggris)',
+      'English games (belajar sambil bermain)',
+      'Group discussion (diskusi bareng)',
+      'Debate (debat bahasa Inggris)',
+      'Movie watching (nonton film berbahasa Inggris)',
+      'Grammar & vocabulary (belajar tata bahasa dan kosakata)',
+      'Public speaking & storytelling',
+      'Sharing session',
+      'Lainnya',
+    ],
+    required: true,
+  },
+  {
+    id: 'q10',
+    section: 'C. Kegiatan dan Materi',
+    text: 'Menurut kamu, materi dan kegiatan yang diberikan selama ini sudah cocok belum untuk anggota dengan kemampuan bahasa Inggris yang berbeda-beda?',
+    type: 'radio',
+    options: [
+      'Sudah cocok banget',
+      'Cukup cocok',
+      'Kurang cocok, kadang terlalu sulit',
+      'Kurang cocok, kadang terlalu mudah',
+      'Belum bisa menilai',
+    ],
+    required: true,
+  },
+  // D. Harapan dan Evaluasi
+  {
+    id: 'q11',
+    section: 'D. Harapan dan Evaluasi',
+    text: 'Menurut kamu, apa yang perlu diperbaiki dari pertemuan English Club ke depannya?',
+    type: 'checkbox',
+    hint: 'Boleh pilih lebih dari satu',
+    options: [
+      'Kegiatannya lebih bervariasi dan tidak monoton',
+      'Lebih banyak praktik daripada teori',
+      'Materi lebih mudah dipahami, terutama untuk pemula',
+      'Suasana pertemuan lebih santai dan interaktif',
+      'Lebih banyak kesempatan untuk setiap anggota berbicara',
+      'Jadwal pertemuan lebih fleksibel',
+      'Informasi pertemuan lebih jelas dan konsisten',
+      'Lainnya',
+    ],
+    required: true,
+  },
+  {
+    id: 'q12',
+    section: 'D. Harapan dan Evaluasi',
+    text: 'Kalau ada perubahan atau peningkatan dalam kegiatan English Club, seberapa besar keinginanmu untuk kembali aktif ikut pertemuan?',
+    type: 'radio',
+    options: [
+      'Sangat ingin',
+      'Ingin',
+      'Biasa aja',
+      'Kurang tertarik',
+      'Tidak tertarik',
+    ],
+    required: true,
+  },
+  {
+    id: 'q13',
+    section: 'D. Harapan dan Evaluasi',
+    text: 'Ada kegiatan atau konsep baru yang ingin kamu usulkan untuk English Club?',
     type: 'textarea',
     required: false,
   },
   {
-    id: 'q5',
-    text: 'Seberapa nyaman kamu dengan tempo pertemuan?',
+    id: 'q14',
+    section: 'D. Harapan dan Evaluasi',
+    text: 'Ada kritik, saran, atau hal yang selama ini ingin kamu sampaikan ke pengurus English Club?',
+    type: 'textarea',
+    required: false,
+  },
+  // E. Pendalaman (extra questions)
+  {
+    id: 'q15',
+    section: 'E. Pengembangan Diri',
+    text: 'Seberapa besar kamu merasa English Club membantu peningkatan kemampuan bahasa Inggrismu sejauh ini?',
     type: 'radio',
     options: [
-      'Sangat Nyaman',
-      'Nyaman',
-      'Cukup',
-      'Terlalu Cepat',
-      'Terlalu Lambat',
+      'Sangat membantu',
+      'Membantu',
+      'Sedikit membantu',
+      'Tidak terasa pengaruhnya',
+    ],
+    required: true,
+  },
+  {
+    id: 'q16',
+    section: 'E. Pengembangan Diri',
+    text: 'Metode belajar apa yang paling efektif untuk kamu?',
+    type: 'radio',
+    options: [
+      'Ngobrol langsung (conversation)',
+      'Nonton konten (film, podcast, YouTube)',
+      'Belajar dari buku atau materi terstruktur',
+      'Ikut komunitas atau kelompok belajar',
+      'Kombinasi dari beberapa metode',
+    ],
+    required: true,
+  },
+  {
+    id: 'q17',
+    section: 'E. Pengembangan Diri',
+    text: 'Apakah kamu merasa diterima dan welcome di lingkungan English Club?',
+    type: 'radio',
+    options: [
+      'Sangat merasa diterima',
+      'Cukup merasa diterima',
+      'Biasa aja',
+      'Kurang merasa diterima',
+      'Tidak merasa diterima',
     ],
     required: true,
   },
 ]
 
-const XP_PER_QUESTION = 20
 const inputClass =
-  'w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-ec-text-muted focus:ring-2 focus:ring-ec-red-light focus:border-ec-red-light outline-none transition'
+  'w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-ec-navy-light focus:border-ec-navy-light outline-none transition text-gray-800 placeholder-gray-400'
 
 export default function QuestionnaireForm({ onSubmit }: Props) {
   const [current, setCurrent] = useState(0)
@@ -87,12 +276,22 @@ export default function QuestionnaireForm({ onSubmit }: Props) {
   const isFirst = current === 0
   const q = questions[current]
 
-  const answeredCount = Object.keys(answers).length
-  const xp = answeredCount * XP_PER_QUESTION
   const progressPercent = ((current + 1) / questions.length) * 100
 
-  const setAnswer = (value: string) => {
+  const setSingleAnswer = (value: string) => {
     setAnswers((prev) => ({ ...prev, [q.id]: value }))
+  }
+
+  const toggleCheckbox = (value: string) => {
+    setAnswers((prev) => {
+      const currentVal = prev[q.id] || ''
+      const arr = currentVal ? currentVal.split('|') : []
+      if (arr.includes(value)) {
+        return { ...prev, [q.id]: arr.filter((v) => v !== value).join('|') }
+      } else {
+        return { ...prev, [q.id]: [...arr, value].join('|') }
+      }
+    })
   }
 
   const handleFinish = () => {
@@ -106,37 +305,33 @@ export default function QuestionnaireForm({ onSubmit }: Props) {
 
   return (
     <div>
-      {/* XP Bar */}
+      {/* Progress bar */}
       <div className="mb-6">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-medium text-ec-text-muted flex items-center gap-1">
-            <Zap className="w-3.5 h-3.5 text-ec-red-light" />
-            XP
+          <span className="text-xs font-medium text-gray-500">
+            {current + 1} / {questions.length}
           </span>
-          <span className="text-xs font-bold text-ec-red-light">
-            {xp} XP
-          </span>
+          <span className="text-xs font-medium text-ec-navy">{Math.round(progressPercent)}% selesai</span>
         </div>
-        <div className="h-2 bg-white/10 rounded-full overflow-hidden">
+        <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
           <motion.div
-            className="h-full bg-gradient-to-r from-ec-red to-ec-red-light rounded-full"
+            className="h-full bg-gradient-to-r from-ec-navy to-ec-navy-light rounded-full"
             animate={{ width: `${progressPercent}%` }}
             transition={{ duration: 0.4, ease: 'easeOut' }}
           />
         </div>
       </div>
 
-      {/* Quest label */}
+      {/* Section label */}
       <div className="text-center mb-4">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-ec-navy-soft/60 border border-ec-navy-light/30 text-xs font-medium text-ec-text">
-          <Star className="w-3.5 h-3.5 text-ec-red-light" />
-          Quest {current + 1} dari {questions.length}
+        <span className="inline-block px-3 py-1.5 rounded-full bg-ec-navy-soft text-ec-navy text-xs font-semibold">
+          {q.section}
         </span>
       </div>
 
       {/* Card */}
-      <div className="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl overflow-hidden">
-        <div className="h-1 bg-gradient-to-r from-ec-red via-ec-navy-light to-ec-red" />
+      <div className="bg-white rounded-2xl shadow-md overflow-hidden">
+        <div className="h-1 bg-gradient-to-r from-ec-navy via-ec-navy-light to-ec-red" />
 
         <AnimatePresence mode="wait">
           <motion.div
@@ -147,49 +342,34 @@ export default function QuestionnaireForm({ onSubmit }: Props) {
             transition={{ duration: 0.25 }}
             className="p-6 sm:p-8"
           >
-            {q.required && (
-              <span className="inline-block text-xs font-medium text-ec-red-light mb-3">
-                Quest wajib
-              </span>
+            {/* Hint */}
+            {q.hint && (
+              <p className="text-xs text-ec-red font-medium mb-3">{q.hint}</p>
+            )}
+            {q.required && !q.hint && (
+              <p className="text-xs text-gray-400 mb-3">Wajib diisi</p>
+            )}
+            {!q.required && !q.hint && (
+              <p className="text-xs text-gray-400 mb-3">Opsional</p>
             )}
 
             {/* Question text */}
-            <p className="text-lg font-semibold text-white mb-5">
+            <p className="text-lg font-semibold text-gray-900 mb-5">
               {q.text}
             </p>
 
-            {/* Input */}
-            {q.type === 'text' && (
-              <input
-                type="text"
-                value={answers[q.id] || ''}
-                onChange={(e) => setAnswer(e.target.value)}
-                className={inputClass}
-                placeholder="Tulis jawabanmu..."
-              />
-            )}
-
-            {q.type === 'textarea' && (
-              <textarea
-                rows={4}
-                value={answers[q.id] || ''}
-                onChange={(e) => setAnswer(e.target.value)}
-                className={`${inputClass} resize-none`}
-                placeholder="Tulis jawabanmu..."
-              />
-            )}
-
+            {/* Input - radio */}
             {q.type === 'radio' && q.options && (
               <div className="space-y-2">
                 {q.options.map((opt) => (
                   <button
                     key={opt}
                     type="button"
-                    onClick={() => setAnswer(opt)}
+                    onClick={() => setSingleAnswer(opt)}
                     className={`w-full text-left px-4 py-3 rounded-lg border transition ${
                       answers[q.id] === opt
-                        ? 'border-ec-red bg-ec-red/15 text-white font-medium'
-                        : 'border-white/20 text-ec-text hover:border-ec-navy-light hover:bg-white/5'
+                        ? 'border-ec-navy bg-ec-navy-soft text-ec-navy font-medium'
+                        : 'border-gray-200 text-gray-700 hover:border-ec-navy-light hover:bg-gray-50'
                     }`}
                   >
                     {opt}
@@ -198,35 +378,76 @@ export default function QuestionnaireForm({ onSubmit }: Props) {
               </div>
             )}
 
-            {q.type === 'select' && q.options && (
-              <select
+            {/* Input - checkbox (multi-select) */}
+            {q.type === 'checkbox' && q.options && (
+              <div className="space-y-2">
+                {q.options.map((opt) => {
+                  const selected = (answers[q.id] || '').split('|').includes(opt)
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => toggleCheckbox(opt)}
+                      className={`w-full text-left px-4 py-3 rounded-lg border transition flex items-center gap-3 ${
+                        selected
+                          ? 'border-ec-navy bg-ec-navy-soft text-ec-navy font-medium'
+                          : 'border-gray-200 text-gray-700 hover:border-ec-navy-light hover:bg-gray-50'
+                      }`}
+                    >
+                      <span
+                        className={`w-5 h-5 rounded border flex items-center justify-center flex-shrink-0 ${
+                          selected
+                            ? 'bg-ec-navy border-ec-navy'
+                            : 'border-gray-300'
+                        }`}
+                      >
+                        {selected && (
+                          <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                          </svg>
+                        )}
+                      </span>
+                      {opt}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+
+            {/* Input - textarea */}
+            {q.type === 'textarea' && (
+              <textarea
+                rows={4}
                 value={answers[q.id] || ''}
-                onChange={(e) => setAnswer(e.target.value)}
+                onChange={(e) => setSingleAnswer(e.target.value)}
+                className={`${inputClass} resize-none`}
+                placeholder="Tulis jawabanmu di sini..."
+              />
+            )}
+
+            {/* Input - text */}
+            {q.type === 'text' && (
+              <input
+                type="text"
+                value={answers[q.id] || ''}
+                onChange={(e) => setSingleAnswer(e.target.value)}
                 className={inputClass}
-              >
-                <option value="" disabled className="bg-ec-navy text-ec-text">
-                  Pilih jawaban
-                </option>
-                {q.options.map((opt) => (
-                  <option key={opt} value={opt} className="bg-ec-navy text-white">
-                    {opt}
-                  </option>
-                ))}
-              </select>
+                placeholder="Tulis jawabanmu..."
+              />
             )}
           </motion.div>
         </AnimatePresence>
 
         {/* Navigation */}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-white/10">
+        <div className="flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-gray-50/50">
           <button
             type="button"
             onClick={() => setCurrent((c) => Math.max(0, c - 1))}
             disabled={isFirst}
             className={`flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-medium transition ${
               isFirst
-                ? 'text-white/30 cursor-not-allowed'
-                : 'text-ec-text hover:bg-white/10'
+                ? 'text-gray-300 cursor-not-allowed'
+                : 'text-gray-600 hover:bg-gray-100'
             }`}
           >
             <ChevronLeft className="w-4 h-4" />
@@ -237,7 +458,7 @@ export default function QuestionnaireForm({ onSubmit }: Props) {
             <button
               type="button"
               onClick={() => setCurrent((c) => Math.min(questions.length - 1, c + 1))}
-              className="flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-medium bg-ec-navy-light text-white hover:bg-ec-navy transition"
+              className="flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-medium bg-ec-navy text-white hover:bg-ec-navy-light transition"
             >
               Next
               <ChevronRight className="w-4 h-4" />
@@ -247,14 +468,14 @@ export default function QuestionnaireForm({ onSubmit }: Props) {
               type="button"
               onClick={handleFinish}
               disabled={loading}
-              className="flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-medium bg-ec-red text-white hover:bg-ec-red-light transition disabled:opacity-60 shadow-lg shadow-ec-red/20"
+              className="flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-medium bg-ec-red text-white hover:bg-ec-red-light transition disabled:opacity-60"
             >
               {loading ? (
                 'Mengirim...'
               ) : (
                 <>
-                  <Trophy className="w-4 h-4" />
-                  Selesai Misi
+                  Selesai
+                  <Send className="w-4 h-4" />
                 </>
               )}
             </button>
