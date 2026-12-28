@@ -37,7 +37,7 @@ function App() {
 
   return (
     <div className="min-h-screen py-8 px-4">
-      <div className="max-w-xl mx-auto">
+      <div className="max-w-4xl mx-auto">
         {step !== 'landing' && step !== 'done' && (
           <StepIndicator current={step === 'biodata' ? 1 : 2} total={2} />
         )}
