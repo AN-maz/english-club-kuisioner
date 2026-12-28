@@ -1,6 +1,6 @@
-// API configuration — replace with your Apps Script deployment URL
-const SPREADSHEET_URL = 'YOUR_APPSSCRIPT_WEB_APP_URL_HERE';
-const SECRET_TOKEN = 'ec2025secret';
+// API configuration via environment variables
+const SPREADSHEET_URL = import.meta.env.VITE_API_URL as string;
+const SECRET_TOKEN = import.meta.env.VITE_SECRET_TOKEN as string;
 
 export interface SubmissionPayload {
   token: string;
@@ -21,6 +21,13 @@ export interface SubmissionResponse {
 }
 
 export async function submitSurvey(payload: Omit<SubmissionPayload, 'token'>): Promise<SubmissionResponse> {
+  if (!SPREADSHEET_URL || !SECRET_TOKEN) {
+    return {
+      success: false,
+      message: 'Server belum dikonfigurasi. Hubungi admin.',
+    };
+  }
+
   const body: SubmissionPayload = {
     ...payload,
     token: SECRET_TOKEN,
