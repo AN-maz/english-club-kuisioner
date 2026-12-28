@@ -1,12 +1,13 @@
-import { motion } from 'framer-motion'
-import { Send, ClipboardList } from 'lucide-react'
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ChevronLeft, ChevronRight, Send } from 'lucide-react'
 import type { QuestionnaireResponse } from '../App'
 
 interface Props {
   onSubmit: (data: QuestionnaireResponse) => void
 }
 
-// Question definitions - edit here to add/change questions
+// Question definitions — edit here to add/change questions
 const questions: {
   id: string
   text: string
@@ -18,7 +19,13 @@ const questions: {
     id: 'q1',
     text: 'Bagaimana penilaianmu terhadap materi pertemuan terakhir?',
     type: 'radio',
-    options: ['Sangat Memuaskan', 'Memuaskan', 'Cukup', 'Kurang', 'Buruk'],
+    options: [
+      'Sangat Memuaskan',
+      'Memuaskan',
+      'Cukup',
+      'Kurang',
+      'Buruk',
+    ],
     required: true,
   },
   {
@@ -50,55 +57,95 @@ const questions: {
     id: 'q5',
     text: 'Seberapa nyaman kamu dengan tempo pertemuan?',
     type: 'radio',
-    options: ['Sangat Nyaman', 'Nyaman', 'Cukup', 'Terlalu Cepat', 'Terlalu Lambat'],
+    options: [
+      'Sangat Nyaman',
+      'Nyaman',
+      'Cukup',
+      'Terlalu Cepat',
+      'Terlalu Lambat',
+    ],
     required: true,
   },
 ]
 
+const inputClass =
+  'w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-ec-navy-light focus:border-ec-navy-light outline-none transition'
+
 export default function QuestionnaireForm({ onSubmit }: Props) {
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    const fd = new FormData(e.currentTarget)
-    const data: QuestionnaireResponse = {}
-    questions.forEach((q) => {
-      const val = fd.get(q.id)
-      if (val) data[q.id] = val as string
-    })
-    onSubmit(data)
+  const [current, setCurrent] = useState(0)
+  const [answers, setAnswers] = useState<QuestionnaireResponse>({})
+  const [loading, setLoading] = useState(false)
+
+  const isLast = current === questions.length - 1
+  const isFirst = current === 0
+  const q = questions[current]
+
+  const setAnswer = (value: string) => {
+    setAnswers((prev) => ({ ...prev, [q.id]: value }))
   }
 
-  const inputClass =
-    'w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-ec-navy-light focus:border-ec-navy-light outline-none transition'
+  const handleFinish = () => {
+    setLoading(true)
+    // Save all answers at once — replace with API call
+    console.log('Final submission:', answers)
+    setTimeout(() => {
+      setLoading(false)
+      onSubmit(answers)
+    }, 800)
+  }
 
   return (
     <div>
-      <div className="text-center mb-6">
-        <ClipboardList className="w-8 h-8 text-ec-navy mx-auto mb-2" />
-        <h2 className="text-2xl font-bold text-ec-navy mb-1">Kuisioner</h2>
-        <p className="text-gray-500 text-sm">
-          Berikan feedback tentang konten pertemuan
-        </p>
+      {/* Progress dots */}
+      <div className="flex items-center justify-center gap-2 mb-6">
+        {questions.map((_, i) => (
+          <div
+            key={i}
+            className={`h-2.5 rounded-full transition-all duration-300 ${
+              i === current
+                ? 'w-8 bg-ec-navy'
+                : i < current
+                  ? 'w-2.5 bg-ec-navy/50'
+                  : 'w-2.5 bg-gray-300'
+            }`}
+          />
+        ))}
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {questions.map((q, idx) => (
+      {/* Card */}
+      <div className="bg-white rounded-2xl shadow-md overflow-hidden">
+        <div className="h-1.5 bg-gradient-to-r from-ec-navy via-ec-navy-light to-ec-red" />
+
+        <AnimatePresence mode="wait">
           <motion.div
-            key={q.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: idx * 0.08, duration: 0.3 }}
-            className="bg-white rounded-xl shadow-sm p-5"
+            key={current}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.25 }}
+            className="p-6 sm:p-8"
           >
-            <p className="text-sm font-medium text-gray-800 mb-3">
-              {idx + 1}. {q.text}
-              {q.required && <span className="text-ec-red ml-1">*</span>}
+            {/* Question number */}
+            <div className="flex items-center gap-2 mb-4">
+              <span className="text-xs font-semibold text-ec-navy bg-ec-navy-soft px-2.5 py-1 rounded-full">
+                {current + 1} / {questions.length}
+              </span>
+              {q.required && (
+                <span className="text-xs text-ec-red">Wajib diisi</span>
+              )}
+            </div>
+
+            {/* Question text */}
+            <p className="text-lg font-semibold text-gray-900 mb-5">
+              {q.text}
             </p>
 
+            {/* Input */}
             {q.type === 'text' && (
               <input
-                name={q.id}
                 type="text"
-                required={q.required}
+                value={answers[q.id] || ''}
+                onChange={(e) => setAnswer(e.target.value)}
                 className={inputClass}
                 placeholder="Tulis jawabanmu..."
               />
@@ -106,9 +153,9 @@ export default function QuestionnaireForm({ onSubmit }: Props) {
 
             {q.type === 'textarea' && (
               <textarea
-                name={q.id}
-                rows={3}
-                required={q.required}
+                rows={4}
+                value={answers[q.id] || ''}
+                onChange={(e) => setAnswer(e.target.value)}
                 className={`${inputClass} resize-none`}
                 placeholder="Tulis jawabanmu..."
               />
@@ -117,25 +164,28 @@ export default function QuestionnaireForm({ onSubmit }: Props) {
             {q.type === 'radio' && q.options && (
               <div className="space-y-2">
                 {q.options.map((opt) => (
-                  <label
+                  <button
                     key={opt}
-                    className="flex items-center gap-3 p-3 border border-gray-100 rounded-lg cursor-pointer hover:border-ec-navy-light hover:bg-ec-navy/5 transition"
+                    type="button"
+                    onClick={() => setAnswer(opt)}
+                    className={`w-full text-left px-4 py-3 rounded-lg border transition ${
+                      answers[q.id] === opt
+                        ? 'border-ec-navy bg-ec-navy-soft text-ec-navy font-medium'
+                        : 'border-gray-200 text-gray-700 hover:border-ec-navy-light hover:bg-gray-50'
+                    }`}
                   >
-                    <input
-                      type="radio"
-                      name={q.id}
-                      value={opt}
-                      required={q.required}
-                      className="w-4 h-4 accent-ec-navy"
-                    />
-                    <span className="text-sm text-gray-700">{opt}</span>
-                  </label>
+                    {opt}
+                  </button>
                 ))}
               </div>
             )}
 
             {q.type === 'select' && q.options && (
-              <select name={q.id} required={q.required} className={inputClass}>
+              <select
+                value={answers[q.id] || ''}
+                onChange={(e) => setAnswer(e.target.value)}
+                className={inputClass}
+              >
                 <option value="" disabled>
                   Pilih jawaban
                 </option>
@@ -147,18 +197,52 @@ export default function QuestionnaireForm({ onSubmit }: Props) {
               </select>
             )}
           </motion.div>
-        ))}
+        </AnimatePresence>
 
-        <motion.button
-          type="submit"
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          className="w-full py-4 bg-gradient-to-r from-ec-navy to-ec-navy-light text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
-        >
-          <Send className="w-5 h-5" />
-          Kirim Jawaban
-        </motion.button>
-      </form>
+        {/* Navigation */}
+        <div className="flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-gray-50/50">
+          <button
+            type="button"
+            onClick={() => setCurrent((c) => Math.max(0, c - 1))}
+            disabled={isFirst}
+            className={`flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-medium transition ${
+              isFirst
+                ? 'text-gray-300 cursor-not-allowed'
+                : 'text-gray-600 hover:bg-gray-100'
+            }`}
+          >
+            <ChevronLeft className="w-4 h-4" />
+            Prev
+          </button>
+
+          {!isLast ? (
+            <button
+              type="button"
+              onClick={() => setCurrent((c) => Math.min(questions.length - 1, c + 1))}
+              className="flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-medium bg-ec-navy text-white hover:bg-ec-navy-light transition"
+            >
+              Next
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleFinish}
+              disabled={loading}
+              className="flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-medium bg-ec-red text-white hover:bg-ec-red-light transition disabled:opacity-60"
+            >
+              {loading ? (
+                'Mengirim...'
+              ) : (
+                <>
+                  Selesai
+                  <Send className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   )
 }

@@ -9,7 +9,7 @@ interface Props {
 
 const jurusanOptions = [
   'Teknik Informatika',
-  'Industri',
+  'Teknik Industri',
   'DKV',
   'Bisnis Digital',
   'Manajemen Retail',

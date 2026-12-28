@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CheckCircle } from 'lucide-react'
 import LandingPage from './components/LandingPage'
 import BiodataForm from './components/BiodataForm'
 import QuestionnaireForm from './components/QuestionnaireForm'
@@ -88,8 +87,14 @@ function App() {
               transition={{ duration: 0.5 }}
             >
               <div className="bg-white rounded-2xl shadow-xl p-10 text-center">
-                <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                <motion.img
+                  animate={{ y: [0, -6, 0] }}
+                  transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
+                  src="/maskot/cewe2.png"
+                  alt="Mascot"
+                  className="w-28 h-28 object-contain mx-auto mb-4"
+                />
+                <h2 className="text-2xl font-bold text-ec-navy mb-2">
                   Terima Kasih, {biodata?.name}!
                 </h2>
                 <p className="text-gray-600">
