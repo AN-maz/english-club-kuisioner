@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme {
+  --color-club-red: #dc2626;
+  --color-club-red-light: #f87171;
+  --color-club-blue: #2563eb;
+  --color-club-blue-light: #60a5fa;
+  --color-club-white: #ffffff;
+  --color-club-dark: #111827;
+  --color-club-gray: #6b7280;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #fff5f5 0%, #ffffff 40%, #eff6ff 100%);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
