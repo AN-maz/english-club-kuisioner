@@ -134,39 +134,37 @@ function App() {
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={comicExit}
       transition={{ ...comicTransition, stiffness: 250, damping: 18 }}
-      className="w-full max-w-3xl mx-auto px-4"
+      className="w-full max-w-4xl mx-auto px-4"
     >
       <div className="bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden">
         {/* Accent strip */}
         <div className="h-2 w-full bg-gradient-to-r from-ec-navy via-ec-red to-ec-navy" />
 
-        <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
-          {/* Mascot panel */}
-          <div className="md:col-span-5 bg-gradient-to-br from-ec-navy to-slate-900 p-8 flex flex-col items-center justify-center text-center relative overflow-hidden">
-            <div className="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-white/5 blur-xl" />
-            <div className="absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-ec-red/20 blur-xl" />
-
-            <div className="relative mb-4">
-              <div className="absolute inset-0 rounded-full bg-white/15 blur-xl scale-75" />
-              <motion.img
-                animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-                src="/maskot/cewe2.png"
-                alt="Mascot"
-                className="relative w-36 h-36 md:w-44 md:h-44 object-contain drop-shadow-2xl"
-              />
+        <div className="grid grid-cols-1 md:grid-cols-5 items-stretch">
+          {/* Full portrait image */}
+          <div className="md:col-span-2 relative bg-gradient-to-br from-ec-navy to-slate-900 overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-t from-ec-navy/80 via-transparent to-transparent" />
+            <motion.img
+              src="/maskot/cewe-public-speaking.jpeg"
+              alt="English Club - Public Speaking"
+              className="w-full h-full object-cover object-top"
+              initial={{ scale: 1.1, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 1, ease: 'easeOut' }}
+            />
+            {/* Overlay badge */}
+            <div className="absolute bottom-4 left-4 right-4">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/20 text-white backdrop-blur-sm border border-white/25">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                Feedback Terkirim
+              </span>
             </div>
-
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-white/10 text-white/90 border border-white/15">
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              Feedback Terkirim
-            </span>
           </div>
 
           {/* Copy panel */}
-          <div className="md:col-span-7 p-8 md:p-10 flex flex-col justify-center text-left space-y-4">
+          <div className="md:col-span-3 p-8 md:p-10 flex flex-col justify-center text-left space-y-5">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-ec-red mb-1.5">
+              <p className="text-xs font-bold uppercase tracking-widest text-ec-red mb-2">
                 Submission Confirmed
               </p>
               <h2 className="text-2xl md:text-3xl font-bold text-ec-navy leading-snug">
@@ -174,18 +172,21 @@ function App() {
               </h2>
             </div>
 
-            <div className="space-y-2.5 text-sm md:text-base text-gray-600 leading-relaxed">
+            <div className="space-y-3 text-sm md:text-base text-gray-600 leading-relaxed">
               <p>
                 Feedback kamu sudah kami terima dengan senang hati. Setiap kata
-                yang kamu tulis membantu kami jadi lebih baik—kamu bagian dari
+                yang kamu tulis membantu kami jadi lebih baik — kamu bagian dari
                 perubahan ini.
               </p>
-              <p className="text-ec-navy font-medium">
+              <p className="text-ec-navy font-semibold">
                 Sampai jumpa di pertemuan berikutnya ya!
               </p>
             </div>
 
-            <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            {/* Divider */}
+            <div className="h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-ec-red italic font-medium text-sm">
                 With gratitude, English Club
               </p>
